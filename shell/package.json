@@ -22,7 +22,8 @@
     "postinstall": "piral declaration",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -b"
   },
   "app": "./src/index.html",
   "types": "dist/index.d.ts",

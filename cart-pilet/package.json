@@ -36,7 +36,8 @@
     "postinstall": "pilet declaration",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -b"
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
