@@ -6,7 +6,6 @@
     "pilet"
   ],
   "devDependencies": {
-    "shell": "file:../shell/dist/emulator/shell-1.0.0.tgz",
     "@eslint/js": "^10.0.1",
     "@hnk-eng/design-tokens": "github:HNK-ENG/kf-design-tokens#75e58655a5ce7840eead6c7f34eba2ab2f9c37d7",
     "@tailwindcss/vite": "^4.3.3",
@@ -21,6 +20,10 @@
     "piral-cli": "1.13.0",
     "piral-cli-vite8": "latest",
     "prettier": "^3.9.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.1",
+    "shell": "file:../shell/dist/emulator/shell-1.0.0.tgz",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.69.0"
@@ -45,6 +48,13 @@
     ],
     "imports": {}
   },
-  "dependencies": {},
-  "source": "src/index.tsx"
+  "dependencies": {
+    "lucide-react": "^1.94.0"
+  },
+  "source": "src/index.tsx",
+  "type": "module",
+  "peerModules": [
+    "react/jsx-runtime",
+    "react/jsx-dev-runtime"
+  ]
 }

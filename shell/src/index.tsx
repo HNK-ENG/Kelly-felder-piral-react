@@ -2,24 +2,24 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createInstance, Piral } from 'piral-core'
 import { layout, errors } from './layout'
-import HomePage from './pages/HomePage'
+
+// In development, the shell's dev server lists the pilets started with
+// `pilet debug`. There is no production feed yet: set it here when there is.
+const feedUrl =
+  process.env.NODE_ENV === 'development' ? '/$pilet-api' : undefined
 
 const instance = createInstance({
   state: {
     components: layout,
     errorComponents: errors,
-    // Pages owned by the shell itself. Pilets add their own pages with
-    // api.registerPage(); remove '/' here once the product pilet registers it.
-    routes: {
-      '/': HomePage,
-    },
   },
   plugins: [],
-  // No pilets exist yet. When they do, fetch them from the feed here, e.g.:
-  //   const res = await fetch(feedUrl)
-  //   return (await res.json()).items
+  // Every page, '/' included, comes from a pilet (the product pilet owns '/').
   async requestPilets() {
-    return []
+    if (!feedUrl) return []
+    const res = await fetch(feedUrl)
+    const data: unknown = await res.json()
+    return Array.isArray(data) ? data : (data as { items: [] }).items
   },
 })
 

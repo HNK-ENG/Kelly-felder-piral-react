@@ -21,4 +21,12 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // The pilet entry exports setup(), not components. Piral reloads the
+    // pilet on change instead of using React Fast Refresh.
+    files: ["src/index.tsx"],
+    rules: {
+      "react-refresh/only-export-components": "off",
+    },
+  },
 ]);
