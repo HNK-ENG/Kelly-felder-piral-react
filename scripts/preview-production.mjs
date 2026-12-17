@@ -7,6 +7,7 @@
 //   npm run preview -- --no-build  serve the last build again
 //   PORT=9000 npm run preview      use another port
 //   BFF_URL=http://localhost:4001 npm run preview   use another BFF
+//   PREVIEW_DIR=dist/e2e npm run preview           build into another folder
 //
 // The output (dist/production-preview/site) looks like this:
 //   index.html, *.js, *.css   the shell
@@ -29,7 +30,9 @@ import {
 import { extname, join, resolve, sep } from 'node:path'
 
 const root = resolve(import.meta.dirname, '..')
-const out = join(root, 'dist', 'production-preview')
+// The e2e tests build into their own folder (PREVIEW_DIR=dist/e2e), so they
+// never replace a build that `npm run preview -- --no-build` is serving.
+const out = resolve(root, process.env.PREVIEW_DIR || 'dist/production-preview')
 const site = join(out, 'site')
 const port = Number(process.env.PORT) || 8080
 const bffUrl = process.env.BFF_URL || 'http://localhost:4000'

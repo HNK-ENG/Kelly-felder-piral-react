@@ -17,13 +17,27 @@ const CartPage = lazy(() => import('./pages/CartPage'))
 const CheckoutLoginPage = lazy(() => import('./pages/CheckoutLoginPage'))
 const CheckoutSuccessPage = lazy(() => import('./pages/CheckoutSuccessPage'))
 
+// Marks this pilet's part of the page with <section data-mfe="cart">, as
+// the Module Federation shell did. The e2e tests find each region by it.
+function inSection<P extends object>(Component: ComponentType<P>) {
+  return function PiletSection(props: P) {
+    return (
+      <section data-mfe="cart">
+        <Component {...props} />
+      </section>
+    )
+  }
+}
+
 // Renders a cart page, then the other pilets' parts of that page below it, top
-// to bottom. An extension nobody has registered (yet) renders nothing.
+// to bottom. Each pilet marks its own part; an extension nobody has registered
+// (yet) renders nothing.
 function withExtensions(Page: ComponentType, extensions: string[]) {
+  const CartSection = inSection(Page)
   return function PageWithExtensions({ piral }: PageComponentProps) {
     return (
       <>
-        <Page />
+        <CartSection />
         {extensions.map((name) => (
           <piral.Extension key={name} name={name} />
         ))}

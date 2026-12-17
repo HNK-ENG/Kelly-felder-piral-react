@@ -15,6 +15,18 @@ const RegisterPage = lazy(() => import('./pages/RegisterPage'))
 const UserPage = lazy(() => import('./pages/UserPage'))
 const VerifyLoginPage = lazy(() => import('./pages/VerifyLoginPage'))
 
+// Marks this pilet's part of the page with <section data-mfe="user">, as
+// the Module Federation shell did. The e2e tests find each region by it.
+function inSection<P extends object>(Component: ComponentType<P>) {
+  return function PiletSection(props: P) {
+    return (
+      <section data-mfe="user">
+        <Component {...props} />
+      </section>
+    )
+  }
+}
+
 // Sends a logged-in user home instead of showing the page.
 function guarded(Page: ComponentType) {
   return function GuardedPage() {
@@ -27,13 +39,13 @@ function guarded(Page: ComponentType) {
 }
 
 export function setup(app: PiletApi) {
-  app.registerPage(LOGIN_ROUTE, guarded(LoginPage))
+  app.registerPage(LOGIN_ROUTE, inSection(guarded(LoginPage)))
   // Not guarded: a new magic link replaces the current session.
-  app.registerPage(VERIFY_ROUTE, VerifyLoginPage)
-  app.registerPage(REGISTER_ROUTE, guarded(RegisterPage))
-  app.registerPage(USER_ROUTE, UserPage)
+  app.registerPage(VERIFY_ROUTE, inSection(VerifyLoginPage))
+  app.registerPage(REGISTER_ROUTE, inSection(guarded(RegisterPage)))
+  app.registerPage(USER_ROUTE, inSection(UserPage))
 
   // Shown on cart-pilet's checkout pages. Not guarded, as in user-mfe.
-  app.registerExtension(USER_LOGIN, LoginPage)
-  app.registerExtension(USER_REGISTER, RegisterPage)
+  app.registerExtension(USER_LOGIN, inSection(LoginPage))
+  app.registerExtension(USER_REGISTER, inSection(RegisterPage))
 }

@@ -1,4 +1,4 @@
-import { lazy } from 'react'
+import { lazy, type ComponentType } from 'react'
 import type { PiletApi } from 'shell'
 import './remote.css'
 import {
@@ -14,11 +14,23 @@ const FavoritesPage = lazy(() => import('./pages/FavoritesPage'))
 const ProductDetail = lazy(() => import('./pages/ProductDetail'))
 const RecommendationAtCart = lazy(() => import('./pages/RecommendationAtCart'))
 
-export function setup(app: PiletApi) {
-  app.registerPage('/', LandingPage)
-  app.registerPage(PRODUCTS_LISTING_ROUTE, ProductsPage)
-  app.registerPage(FAV_PRODUCTS_LISTING_ROUTE, FavoritesPage)
-  app.registerPage(productDetailPath(':productId'), ProductDetail)
+// Marks this pilet's part of the page with <section data-mfe="product">, as
+// the Module Federation shell did. The e2e tests find each region by it.
+function inSection<P extends object>(Component: ComponentType<P>) {
+  return function PiletSection(props: P) {
+    return (
+      <section data-mfe="product">
+        <Component {...props} />
+      </section>
+    )
+  }
+}
 
-  app.registerExtension(PRODUCT_RECOMMENDATION, RecommendationAtCart)
+export function setup(app: PiletApi) {
+  app.registerPage('/', inSection(LandingPage))
+  app.registerPage(PRODUCTS_LISTING_ROUTE, inSection(ProductsPage))
+  app.registerPage(FAV_PRODUCTS_LISTING_ROUTE, inSection(FavoritesPage))
+  app.registerPage(productDetailPath(':productId'), inSection(ProductDetail))
+
+  app.registerExtension(PRODUCT_RECOMMENDATION, inSection(RecommendationAtCart))
 }
