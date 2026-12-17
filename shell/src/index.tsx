@@ -1,23 +1,30 @@
+import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createInstance, Piral } from 'piral-core'
 import { layout, errors } from './layout'
-
-// change to your feed URL here (either using feed.piral.cloud or your own service)
-const feedUrl = 'https://feed.piral.cloud/api/v1/pilet/empty'
+import HomePage from './pages/HomePage'
 
 const instance = createInstance({
   state: {
     components: layout,
     errorComponents: errors,
+    // Pages owned by the shell itself. Pilets add their own pages with
+    // api.registerPage(); remove '/' here once the product pilet registers it.
+    routes: {
+      '/': HomePage,
+    },
   },
   plugins: [],
+  // No pilets exist yet. When they do, fetch them from the feed here, e.g.:
+  //   const res = await fetch(feedUrl)
+  //   return (await res.json()).items
   async requestPilets() {
-    const res = await fetch(feedUrl)
-    const res_1 = await res.json()
-    return res_1.items
+    return []
   },
 })
 
-const root = createRoot(document.querySelector('#app')!)
-
-root.render(<Piral instance={instance} />)
+createRoot(document.querySelector('#app')!).render(
+  <StrictMode>
+    <Piral instance={instance} />
+  </StrictMode>,
+)
