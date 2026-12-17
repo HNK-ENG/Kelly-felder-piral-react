@@ -1,0 +1,8 @@
+{
+  "name": "kelly-felder",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preview": "node scripts/preview-production.mjs"
+  }
+}

@@ -4,9 +4,11 @@ import { createInstance, Piral } from 'piral-core'
 import { layout, errors } from './layout'
 
 // In development, the shell's dev server lists the pilets started with
-// `pilet debug`. There is no production feed yet: set it here when there is.
+// `pilet debug`. In production, the pilet list is a static feed.json served
+// next to the shell (see scripts/preview-production.mjs). Point this at a feed
+// service instead if you use one later.
 const feedUrl =
-  process.env.NODE_ENV === 'development' ? '/$pilet-api' : undefined
+  process.env.NODE_ENV === 'development' ? '/$pilet-api' : '/feed.json'
 
 const instance = createInstance({
   state: {
@@ -16,7 +18,6 @@ const instance = createInstance({
   plugins: [],
   // Every page, '/' included, comes from a pilet (the product pilet owns '/').
   async requestPilets() {
-    if (!feedUrl) return []
     const res = await fetch(feedUrl)
     const data: unknown = await res.json()
     return Array.isArray(data) ? data : (data as { items: [] }).items
