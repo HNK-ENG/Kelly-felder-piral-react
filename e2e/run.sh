@@ -9,7 +9,9 @@
 #   5. always stops the server, deletes the build (dist/e2e) and removes both
 #      stacks' containers and volumes.
 #
-# E2E_PORT (default 5173) sets the port the app is served on.
+# The settings are in .env.e2e, one file per app:
+#   shell/.env.e2e       VITE_BFF_URL, VITE_FEED_SERVICE_URL, SHELL_PORT
+#   <pilet>/.env.e2e     VITE_BFF_URL
 set -euo pipefail
 
 E2E_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -19,8 +21,7 @@ BFF_DIR="${BFF_DIR:-$HOME/kelly-felder-bff}"
 COMPOSE=(docker compose -f "$FLY_DIR/docker-compose.test.yml")
 BFF_COMPOSE=(docker compose -f "$BFF_DIR/docker-compose.test.yml")
 API_PORT=8001
-BFF_PORT=4001
-APP_PORT="${E2E_PORT:-5173}"
+PILETS=(product-pilet cart-pilet user-pilet)
 BUILD_DIR="dist/e2e"
 SERVER_PID=""
 BUILT=false
@@ -34,6 +35,39 @@ port_in_use() {
   (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null ||
     (exec 3<>"/dev/tcp/::1/$1") 2>/dev/null
 }
+
+strip_slashes() {
+  local value="$1"
+  while [[ "$value" == */ ]]; do value="${value%/}"; done
+  printf '%s' "$value"
+}
+
+env_e2e() {
+  local app="$1" key="$2" file="$ROOT/$1/.env.e2e" value
+  [[ -f "$file" ]] || fail "Missing $app/.env.e2e."
+  value="$(sed -n "s/^[[:space:]]*${key}[[:space:]]*=[[:space:]]*//p" "$file" | tail -n 1 | tr -d '\r')"
+  value="${value%"${value##*[![:space:]]}"}"
+  value="${value#\"}" && value="${value%\"}"
+  [[ -n "$value" ]] || fail "$key is not set in $app/.env.e2e."
+  printf '%s' "$value"
+}
+
+url_port() {
+  [[ "$1" =~ ^https?://[^/:]+:([0-9]+)$ ]] ||
+    fail "$1 must be an origin with an explicit port, e.g. http://localhost:4001."
+  printf '%s' "${BASH_REMATCH[1]}"
+}
+
+BFF_URL="$(env_e2e shell VITE_BFF_URL)"
+BFF_URL="$(strip_slashes "$BFF_URL")"
+BFF_PORT="$(url_port "$BFF_URL")"
+for pilet in "${PILETS[@]}"; do
+  bff="$(env_e2e "$pilet" VITE_BFF_URL)"
+  bff="$(strip_slashes "$bff")"
+  [[ "$bff" == "$BFF_URL" ]] ||
+    fail "$pilet/.env.e2e has VITE_BFF_URL=$bff, but shell/.env.e2e has $BFF_URL."
+done
+APP_PORT="$(env_e2e shell SHELL_PORT)"
 
 export E2E_API_URL="http://localhost:$API_PORT"
 export E2E_BASE_URL="http://localhost:$APP_PORT"
@@ -61,7 +95,7 @@ cleanup() {
 for port in "$APP_PORT" "$BFF_PORT" "$API_PORT"; do
   if port_in_use "$port"; then
     fail "Port $port is in use. Stop whatever uses it (a dev server, the" \
-      "test BFF or a leftover test backend), or set E2E_PORT, and try again."
+      "test BFF or a leftover test backend) and try again."
   fi
 done
 
@@ -77,8 +111,7 @@ BFF_TEST_PORT="$BFF_PORT" "${BFF_COMPOSE[@]}" up -d --build --wait
 
 echo "==> Building the shell and pilets, then serving them on :$APP_PORT"
 BUILT=true
-(cd "$ROOT" && PORT="$APP_PORT" VITE_BFF_URL="http://localhost:$BFF_PORT" \
-  exec node e2e/serve-app.mjs) >"$E2E_DIR/logs/app.log" 2>&1 &
+(cd "$ROOT" && exec node e2e/serve-app.mjs) >"$E2E_DIR/logs/app.log" 2>&1 &
 SERVER_PID="$!"
 
 # Building takes a while: wait until the server answers (or has stopped).

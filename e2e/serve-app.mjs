@@ -1,6 +1,6 @@
 // Builds the shell and every pilet, then serves them from one server for the
-// e2e tests. Only run.sh uses this; it sets PORT and VITE_BFF_URL
-// (the BFF address that is built into the bundles).
+// e2e tests. Only run.sh uses this. Each build gets the values from its own
+// .env.e2e file. (Piral has no `--mode e2e`, so Vite can't read it by itself.)
 //
 // The build goes to dist/e2e (run.sh deletes it afterwards):
 //   site/index.html, *.js, *.css   the shell
@@ -19,20 +19,24 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { extname, join, resolve, sep } from 'node:path'
+import { parseEnv } from 'node:util'
 
 const root = resolve(import.meta.dirname, '..')
 const out = join(root, 'dist/e2e')
 const site = join(out, 'site')
-const { PORT: port, VITE_BFF_URL: bffUrl } = process.env
 
-if (!port || !bffUrl) throw new Error('PORT and VITE_BFF_URL must be set.')
+const readEnv = (folder) =>
+  parseEnv(readFileSync(join(root, folder, '.env.e2e'), 'utf8'))
+const { SHELL_PORT: port, VITE_BFF_URL: bffUrl } = readEnv('shell')
 
-// The shell must load the feed.json written below, whatever shell/.env says.
-process.env.VITE_FEED_SERVICE_URL = '/feed.json'
-
-const run = (command, cwd) => {
-  console.log(`\n> ${command}   (in ${cwd.replace(root + sep, '')})`)
-  execSync(command, { cwd, stdio: 'inherit' })
+// Values in the environment win over the folder's .env file in Vite.
+const run = (command, folder) => {
+  console.log(`\n> ${command}   (in ${folder})`)
+  execSync(command, {
+    cwd: join(root, folder),
+    env: { ...process.env, ...readEnv(folder) },
+    stdio: 'inherit',
+  })
 }
 
 // Every folder next to the shell that has a pilet.json is a pilet. Each one is
@@ -47,16 +51,13 @@ rmSync(out, { recursive: true, force: true })
 // output goes to its own folder, so a running dev server is not affected.
 run(
   `npx piral build --type release --target "${join(out, 'shell', 'index.html')}"`,
-  join(root, 'shell'),
+  'shell',
 )
 cpSync(join(out, 'shell', 'release'), site, { recursive: true })
 
 // Step 2: build each pilet straight into its own subfolder, like site/user/.
 for (const { folder, url } of pilets) {
-  run(
-    `npx pilet build --target "${join(site, url, 'index.js')}"`,
-    join(root, folder),
-  )
+  run(`npx pilet build --target "${join(site, url, 'index.js')}"`, folder)
 }
 
 // Step 3: write feed.json, the list of pilets the shell loads. A built pilet
