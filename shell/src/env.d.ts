@@ -4,3 +4,8 @@ declare const process: {
     NODE_ENV: 'development' | 'production'
   }
 }
+
+// Set in shell/.env.
+interface ImportMetaEnv {
+  readonly VITE_FEED_URL: string
+}

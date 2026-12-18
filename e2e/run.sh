@@ -3,7 +3,7 @@
 #   1. starts FLY's test stack (docker-compose.test.yml),
 #   2. starts the BFF's test stack (BFF + a throwaway Redis) in front of it,
 #   3. builds the shell and every pilet for production and serves them from
-#      one server, the way a static host would (scripts/preview-production.mjs),
+#      one server, the way a static host would (serve-app.mjs),
 #      with /api forwarded to the test BFF,
 #   4. runs Playwright (extra arguments are passed on, e.g. ./run.sh smoke),
 #   5. always stops the server, deletes the build (dist/e2e) and removes both
@@ -60,7 +60,7 @@ cleanup() {
 
 for port in "$APP_PORT" "$BFF_PORT" "$API_PORT"; do
   if port_in_use "$port"; then
-    fail "Port $port is in use. Stop whatever uses it (a preview server, the" \
+    fail "Port $port is in use. Stop whatever uses it (a dev server, the" \
       "test BFF or a leftover test backend), or set E2E_PORT, and try again."
   fi
 done
@@ -77,8 +77,8 @@ BFF_TEST_PORT="$BFF_PORT" "${BFF_COMPOSE[@]}" up -d --build --wait
 
 echo "==> Building the shell and pilets, then serving them on :$APP_PORT"
 BUILT=true
-(cd "$ROOT" && PORT="$APP_PORT" BFF_URL="http://localhost:$BFF_PORT" PREVIEW_DIR="$BUILD_DIR" \
-  exec node scripts/preview-production.mjs) >"$E2E_DIR/logs/app.log" 2>&1 &
+(cd "$ROOT" && PORT="$APP_PORT" BFF_URL="http://localhost:$BFF_PORT" \
+  exec node e2e/serve-app.mjs) >"$E2E_DIR/logs/app.log" 2>&1 &
 SERVER_PID="$!"
 
 # Building takes a while: wait until the server answers (or has stopped).

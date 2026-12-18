@@ -4,11 +4,12 @@ import { createInstance, Piral } from 'piral-core'
 import { layout, errors } from './layout'
 
 // In development, the shell's dev server lists the pilets started with
-// `pilet debug`. In production, the pilet list is a static feed.json served
-// next to the shell (see scripts/preview-production.mjs). Point this at a feed
-// service instead if you use one later.
+// `npm start`. In production, the list comes from VITE_FEED_URL in shell/.env,
+// which is written into the bundle when the shell is built.
 const feedUrl =
-  process.env.NODE_ENV === 'development' ? '/$pilet-api' : '/feed.json'
+  process.env.NODE_ENV === 'development'
+    ? '/$pilet-api'
+    : import.meta.env.VITE_FEED_SERVICE_URL
 
 const instance = createInstance({
   state: {
