@@ -1,5 +1,6 @@
 // Builds the shell and every pilet, then serves them from one server for the
-// e2e tests. Only run.sh uses this; it sets PORT and BFF_URL.
+// e2e tests. Only run.sh uses this; it sets PORT and VITE_BFF_URL
+// (the BFF address that is built into the bundles).
 //
 // The build goes to dist/e2e (run.sh deletes it afterwards):
 //   site/index.html, *.js, *.css   the shell
@@ -7,7 +8,7 @@
 //   site/product/index.js, ...     product-pilet, and so on
 
 import { execSync } from 'node:child_process'
-import { createServer, request } from 'node:http'
+import { createServer } from 'node:http'
 import {
   cpSync,
   existsSync,
@@ -22,12 +23,12 @@ import { extname, join, resolve, sep } from 'node:path'
 const root = resolve(import.meta.dirname, '..')
 const out = join(root, 'dist/e2e')
 const site = join(out, 'site')
-const { PORT: port, BFF_URL: bffUrl } = process.env
+const { PORT: port, VITE_BFF_URL: bffUrl } = process.env
 
-if (!port || !bffUrl) throw new Error('PORT and BFF_URL must be set.')
+if (!port || !bffUrl) throw new Error('PORT and VITE_BFF_URL must be set.')
 
 // The shell must load the feed.json written below, whatever shell/.env says.
-process.env.VITE_FEED_URL = '/feed.json'
+process.env.VITE_FEED_SERVICE_URL = '/feed.json'
 
 const run = (command, cwd) => {
   console.log(`\n> ${command}   (in ${cwd.replace(root + sep, '')})`)
@@ -91,7 +92,6 @@ console.log(
 )
 
 // Step 4: serve the folder.
-// - /api/... is forwarded to the BFF, like the dev servers do.
 // - A page address like /30724/user gets index.html, so reloading a page
 //   works, as on a real web server. A missing file gets 404.
 const types = {
@@ -110,38 +110,8 @@ const types = {
   '.ico': 'image/x-icon',
 }
 
-function forwardToBff(req, res) {
-  const target = new URL(req.url, bffUrl)
-  const forwarded = request(
-    target,
-    {
-      method: req.method,
-      headers: {
-        ...req.headers,
-        'x-forwarded-for': req.socket.remoteAddress,
-        'x-forwarded-host': req.headers.host,
-        'x-forwarded-proto': 'http',
-      },
-    },
-    (bffRes) => {
-      res.writeHead(bffRes.statusCode, bffRes.headers)
-      bffRes.pipe(res)
-    },
-  )
-  forwarded.on('error', () => {
-    res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' })
-    res.end(`The BFF at ${bffUrl} is not reachable.`)
-  })
-  req.pipe(forwarded)
-}
-
 createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
-
-  if (path === '/api' || path.startsWith('/api/')) {
-    forwardToBff(req, res)
-    return
-  }
 
   let file = resolve(site, '.' + path)
 
@@ -171,5 +141,5 @@ createServer((req, res) => {
   })
   .listen(port, () => {
     console.log(`\nServing the app on http://localhost:${port}`)
-    console.log(`Forwarding /api to ${bffUrl}`)
+    console.log(`The browser calls the BFF on ${bffUrl}`)
   })

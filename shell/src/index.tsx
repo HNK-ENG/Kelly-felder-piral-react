@@ -4,12 +4,11 @@ import { createInstance, Piral } from 'piral-core'
 import { layout, errors } from './layout'
 
 // In development, the shell's dev server lists the pilets started with
-// `npm start`. In production, the list comes from VITE_FEED_URL in shell/.env,
-// which is written into the bundle when the shell is built.
-const feedUrl =
-  process.env.NODE_ENV === 'development'
-    ? '/$pilet-api'
-    : import.meta.env.VITE_FEED_SERVICE_URL
+// `npm start`. In production, the list comes from VITE_FEED_SERVICE_URL in
+// shell/.env, which is written into the bundle when the shell is built.
+const feedUrl = import.meta.env.DEV
+  ? '/$pilet-api'
+  : import.meta.env.VITE_FEED_SERVICE_URL
 
 const instance = createInstance({
   state: {

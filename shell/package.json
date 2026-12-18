@@ -17,7 +17,7 @@
     "react-router": "8.5.1"
   },
   "scripts": {
-    "start": "node ../scripts/start.mjs",
+    "start": "piral debug",
     "build": "piral build",
     "postinstall": "piral declaration",
     "lint": "eslint .",

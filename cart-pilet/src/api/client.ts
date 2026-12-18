@@ -1,6 +1,11 @@
-// Requests go to /api on the page's own origin, where the server
-// proxies them to the BFF. The browser sends the BFF's HttpOnly session
-// cookie by itself and the BFF adds the login, so no code here touches it.
+// The browser calls the BFF directly (the BFF allows this app's origin, see its
+// ALLOWED_ORIGINS). `credentials: 'include'` sends the BFF's HttpOnly session
+// cookie along, and the BFF adds the login, so no code here touches it.
+const BFF_URL = import.meta.env.VITE_BFF_URL?.replace(/\/+$/, '')
+
+if (!BFF_URL) {
+  throw new Error('VITE_BFF_URL is not set. Add it to cart-pilet/.env.')
+}
 
 export class ApiError extends Error {
   readonly status: number
@@ -24,10 +29,11 @@ async function request<T>(
   body: unknown,
   { signal }: RequestOptions,
 ): Promise<T> {
-  const url = new URL(path, window.location.origin)
+  const url = new URL(`${BFF_URL}${path}`)
 
   const response = await fetch(url, {
     method,
+    credentials: 'include',
     headers: {
       Accept: 'application/json',
       ...(body !== undefined && { 'Content-Type': 'application/json' }),

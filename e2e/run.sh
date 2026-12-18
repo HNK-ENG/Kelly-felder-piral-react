@@ -4,7 +4,7 @@
 #   2. starts the BFF's test stack (BFF + a throwaway Redis) in front of it,
 #   3. builds the shell and every pilet for production and serves them from
 #      one server, the way a static host would (serve-app.mjs),
-#      with /api forwarded to the test BFF,
+#      with the browser calling the test BFF directly,
 #   4. runs Playwright (extra arguments are passed on, e.g. ./run.sh smoke),
 #   5. always stops the server, deletes the build (dist/e2e) and removes both
 #      stacks' containers and volumes.
@@ -77,7 +77,7 @@ BFF_TEST_PORT="$BFF_PORT" "${BFF_COMPOSE[@]}" up -d --build --wait
 
 echo "==> Building the shell and pilets, then serving them on :$APP_PORT"
 BUILT=true
-(cd "$ROOT" && PORT="$APP_PORT" BFF_URL="http://localhost:$BFF_PORT" \
+(cd "$ROOT" && PORT="$APP_PORT" VITE_BFF_URL="http://localhost:$BFF_PORT" \
   exec node e2e/serve-app.mjs) >"$E2E_DIR/logs/app.log" 2>&1 &
 SERVER_PID="$!"
 

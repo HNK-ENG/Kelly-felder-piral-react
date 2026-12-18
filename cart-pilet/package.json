@@ -30,7 +30,7 @@
     "typescript-eslint": "^8.69.0"
   },
   "scripts": {
-    "start": "node ../scripts/start.mjs",
+    "start": "pilet debug",
     "build": "pilet build",
     "upgrade": "pilet upgrade",
     "postinstall": "pilet declaration",
