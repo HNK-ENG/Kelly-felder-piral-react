@@ -5,6 +5,6 @@
 // product-pilet (src/manifest.ts)
 export const PRODUCT_RECOMMENDATION = 'product-recommendation'
 
-// user-pilet (not built yet)
+// user-pilet (src/manifest.ts)
 export const USER_LOGIN = 'user-login'
 export const USER_REGISTER = 'user-register'

@@ -1,6 +1,8 @@
 import { lazy, type ComponentType } from 'react'
 import type { PageComponentProps, PiletApi } from 'shell'
 import './remote.css'
+import AccountFormUnavailable from './components/AccountFormUnavailable'
+import CartErrorBoundary from './components/CartErrorBoundary'
 import {
   CART_ROUTE,
   CHECKOUT_LOGIN_ROUTE,
@@ -23,24 +25,39 @@ function inSection<P extends object>(Component: ComponentType<P>) {
   return function PiletSection(props: P) {
     return (
       <section data-mfe="cart">
-        <Component {...props} />
+        <CartErrorBoundary>
+          <Component {...props} />
+        </CartErrorBoundary>
       </section>
     )
   }
 }
 
+// Shown when nobody has registered the extension: its pilet couldn't be loaded.
+const FALLBACKS: Record<string, ComponentType> = {
+  [USER_LOGIN]: inSection(AccountFormUnavailable),
+  [USER_REGISTER]: inSection(AccountFormUnavailable),
+}
+
 // Renders a cart page, then the other pilets' parts of that page below it, top
-// to bottom. Each pilet marks its own part; an extension nobody has registered
-// (yet) renders nothing.
+// to bottom. Each pilet marks its own part. An extension nobody has registered
+// shows its fallback, or nothing if it has none.
 function withExtensions(Page: ComponentType, extensions: string[]) {
   const CartSection = inSection(Page)
   return function PageWithExtensions({ piral }: PageComponentProps) {
     return (
       <>
         <CartSection />
-        {extensions.map((name) => (
-          <piral.Extension key={name} name={name} />
-        ))}
+        {extensions.map((name) => {
+          const Fallback = FALLBACKS[name]
+          return (
+            <piral.Extension
+              key={name}
+              name={name}
+              empty={() => Fallback && <Fallback />}
+            />
+          )
+        })}
       </>
     )
   }
