@@ -4,4 +4,12 @@
 @layer theme, base, components, utilities;
 @import 'tailwindcss/theme.css' theme(reference);
 @import '@hnk-eng/design-tokens/theme.css' theme(reference);
-@import 'tailwindcss/utilities.css' layer(utilities);
+
+/* Only style this pilet's own sections (see inSection in index.tsx). All pilets'
+   stylesheets are on every page, so without this a class here, like grid-cols-1,
+   would override lg:grid-cols-2 in another pilet or the shell. */
+@layer utilities {
+  [data-mfe='cart'] {
+    @tailwind utilities;
+  }
+}
