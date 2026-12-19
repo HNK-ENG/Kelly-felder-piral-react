@@ -4,8 +4,6 @@ import PartError from './PartError'
 type CartErrorBoundaryProps = { children: ReactNode }
 type CartErrorBoundaryState = { failed: boolean }
 
-// Piral's own error boundary is around the whole page. This one is around the
-// cart's part only, so the other pilets' parts below it survive a crash here.
 export default class CartErrorBoundary extends Component<
   CartErrorBoundaryProps,
   CartErrorBoundaryState

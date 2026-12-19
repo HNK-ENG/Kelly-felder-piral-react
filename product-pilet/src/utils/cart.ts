@@ -56,7 +56,7 @@ export function addToGuestCart(productId: string): number {
   try {
     localStorage.setItem(GUEST_CART_STORAGE_KEY, JSON.stringify(next))
   } catch {
-    // Storage unavailable: the cart simply doesn't change.
+    return guestCartQuantity(productId)
   }
   return guestCartQuantity(productId)
 }

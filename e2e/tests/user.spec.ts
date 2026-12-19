@@ -6,7 +6,6 @@ const LOGIN_PATH = '/30724/login'
 const REGISTER_PATH = '/30724/register'
 const ACCOUNT_PATH = '/30724/user'
 
-// What seed_test_user stores for the e2e user.
 const E2E_USER_DETAILS = {
   'Phone number': '+31600000001',
   'Recovery phone number': '+31600000002',
@@ -74,8 +73,6 @@ test.describe('login', () => {
     const link = ((await response.json()) as { loginUrl: string }).loginUrl
     await expect(page.getByText(/A login link has been sent to your email address/)).toBeVisible()
 
-    // In production this link is sent to the customer by email; the test
-    // takes it from the API response instead.
     await page.goto(link)
     await expect(page).toHaveURL(/\/$/)
     const cookies = await authCookies(page)
@@ -181,8 +178,6 @@ test.describe('registration', () => {
     const link = ((await response.json()) as { loginUrl: string }).loginUrl
     await expect(page.getByText(/Your account has been created/)).toBeVisible()
 
-    // In production this link is sent to the customer by email; the test
-    // takes it from the API response instead.
     await page.goto(link)
     await expect(page).toHaveURL(/\/$/)
 

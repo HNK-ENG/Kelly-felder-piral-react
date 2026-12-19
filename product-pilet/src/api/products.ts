@@ -27,8 +27,8 @@ type ProductListPageDto = {
   currentPage: number
   totalPages: number
   totalProducts: number
-  next: string | null // absolute URL of the next page
-  previous: string | null // absolute URL of the previous page
+  next: string | null
+  previous: string | null
   products: ProductListDto[]
 }
 
@@ -36,13 +36,13 @@ type ProductDetailDto = {
   id: string
   name: string
   description: string
-  price: string // decimal string, e.g. "51.99"
+  price: string
   subcategory: CategoryDto
   mainCategory: CategoryDto
   imageUrl: string
   stockCount: number
-  createdDate: string // ISO 8601
-  updatedDate: string // ISO 8601
+  createdDate: string
+  updatedDate: string
 }
 
 export type ProductFilter = {
@@ -52,11 +52,11 @@ export type ProductFilter = {
 
 type ProductScope = {
   filter: ProductFilter
-  search?: string // matched against name, description and category names
+  search?: string
 }
 
 type ProductListParams = ProductScope & {
-  page: number // 1-based
+  page: number
   priceRange?: PriceRange | null
   sort?: ProductSort
 }

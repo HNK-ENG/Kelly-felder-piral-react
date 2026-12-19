@@ -41,7 +41,7 @@ function setGuestFavorite(productId: string, isFavorite: boolean): boolean {
   try {
     localStorage.setItem(GUEST_FAVORITES_STORAGE_KEY, JSON.stringify(next))
   } catch {
-    // Storage unavailable: the list simply doesn't change.
+    return isGuestFavorite(productId)
   }
   return isGuestFavorite(productId)
 }

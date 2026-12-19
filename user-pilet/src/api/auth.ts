@@ -44,8 +44,6 @@ export async function register(
   })
 }
 
-// Hands the login link's token to the BFF, which checks it with the backend
-// and starts the session (an HttpOnly cookie). 400: the link is not valid.
 export async function logIn(linkToken: string): Promise<LoggedInUser> {
   return apiPost<LoggedInUser>('/api/auth/session/', { token: linkToken })
 }

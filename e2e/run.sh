@@ -1,17 +1,4 @@
 #!/usr/bin/env bash
-# Runs the e2e suite against a fresh test backend, then removes it.
-#   1. starts FLY's test stack (docker-compose.test.yml),
-#   2. starts the BFF's test stack (BFF + a throwaway Redis) in front of it,
-#   3. builds the shell and every pilet for production and serves them from
-#      one server, the way a static host would (serve-app.mjs),
-#      with the browser calling the test BFF directly,
-#   4. runs Playwright (extra arguments are passed on, e.g. ./run.sh smoke),
-#   5. always stops the server, deletes the build (dist/e2e) and removes both
-#      stacks' containers and volumes.
-#
-# The settings are in .env.e2e, one file per app:
-#   shell/.env.e2e       VITE_BFF_URL, VITE_FEED_SERVICE_URL, SHELL_PORT
-#   <pilet>/.env.e2e     VITE_BFF_URL
 set -euo pipefail
 
 E2E_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -114,7 +101,6 @@ BUILT=true
 (cd "$ROOT" && exec node e2e/serve-app.mjs) >"$E2E_DIR/logs/app.log" 2>&1 &
 SERVER_PID="$!"
 
-# Building takes a while: wait until the server answers (or has stopped).
 for _ in $(seq 1 600); do
   port_in_use "$APP_PORT" && break
   kill -0 "$SERVER_PID" 2>/dev/null || break

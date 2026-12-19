@@ -10,7 +10,7 @@ type OrderDto = {
   id: string
   user: string
   status: string
-  createdDate: string // ISO 8601
+  createdDate: string
   items: { id: string; product: string; quantity: number; price: string }[]
 }
 

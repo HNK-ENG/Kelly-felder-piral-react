@@ -4,7 +4,6 @@
 @import '@fontsource/archivo/700.css';
 @import '@fontsource/eb-garamond/400.css';
 
-/* The design tokens, shared by every app (@hnk-eng/design-tokens) */
 @import '@hnk-eng/design-tokens/theme.css' theme(static);
 
 @layer base {

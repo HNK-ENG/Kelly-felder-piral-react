@@ -1,4 +1,3 @@
-// hard coded values
 export const availableSizes = [
   { label: 'XXS', available: true },
   { label: 'XS', available: true },

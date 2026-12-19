@@ -19,13 +19,10 @@ async function waitForContent(page: Page) {
   await page.evaluate(() => document.fonts.ready)
 }
 
-// The shell's own error, in place of a page whose pilet isn't there.
 function pageError(page: Page) {
   return page.getByRole('main').getByRole('alert')
 }
 
-// Replaces the code of one of a pilet's pages with a component that throws.
-// Pilet chunks are SystemJS modules.
 async function crashPage(page: Page, piletFiles: string, name: string) {
   await page.route(piletFiles.replace(/\*\*$/, `${name}.*.js`), (route) =>
     route.fulfill({
@@ -45,7 +42,6 @@ test.describe('a pilet that fails', () => {
     await expect(section(page, 'cart').first()).toContainText(
       'Please log in before proceeding to checkout.',
     )
-    // The cart pilet says that the user pilet's form is missing.
     const formError = section(page, 'cart').getByRole('alert')
     await expect(formError).toContainText("We couldn't load this form")
     await expect(formError.getByRole('button', { name: 'Try again' })).toBeVisible()
@@ -68,7 +64,6 @@ test.describe('a pilet that fails', () => {
     await page.goto('/30724/login')
     await expect(pageError(page)).toContainText("We couldn't load this page")
 
-    // Try again reloads the page, so wait for that before looking again.
     const reloaded = page.waitForEvent('load')
     await pageError(page).getByRole('button', { name: 'Try again' }).click()
     await reloaded
@@ -88,8 +83,6 @@ test.describe('a pilet that fails', () => {
     await waitForContent(page)
     await expect(section(page, 'product')).toBeVisible()
 
-    // Piral loads the pilets once, when the app starts: going to another page
-    // doesn't load a missing one, Try again (a reload) does.
     await bringBack(page, USER_PILET_FILES)
     await page
       .getByRole('navigation', { name: 'Account' })
@@ -137,7 +130,6 @@ test.describe('a pilet that fails', () => {
 
 test.describe('the shell', () => {
   test('keeps the page working when the navbar crashes', async ({ page }) => {
-    // A name that isn't text makes React throw while it renders the navbar.
     await page.route('**/api/categories/', (route) =>
       route.fulfill({
         json: { count: 1, next: null, previous: null, results: [{ id: 'x', name: {} }] },

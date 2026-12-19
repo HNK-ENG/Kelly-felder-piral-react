@@ -10,13 +10,13 @@ type ProductDetailDto = {
   id: string
   name: string
   description: string
-  price: string // decimal string, e.g. "51.99"
+  price: string
   subcategory: CategoryDto
   mainCategory: CategoryDto
   imageUrl: string
   stockCount: number
-  createdDate: string // ISO 8601
-  updatedDate: string // ISO 8601
+  createdDate: string
+  updatedDate: string
 }
 
 function toProduct(dto: ProductDetailDto): Product {

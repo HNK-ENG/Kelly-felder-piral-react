@@ -24,7 +24,6 @@ export default function Drawer({
     if (!dialog || !open) return
 
     dialog.showModal()
-    // Keep the page behind the drawer from scrolling.
     const root = document.documentElement
     const previousOverflow = root.style.overflow
     root.style.overflow = 'hidden'

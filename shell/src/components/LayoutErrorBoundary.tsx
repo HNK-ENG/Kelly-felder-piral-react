@@ -7,8 +7,6 @@ type LayoutErrorBoundaryProps = {
 }
 type LayoutErrorBoundaryState = { failed: boolean }
 
-// Around the navbar and the footer. Piral only guards what pilets render, so
-// without this a crash in either would leave the whole page blank.
 export default class LayoutErrorBoundary extends Component<
   LayoutErrorBoundaryProps,
   LayoutErrorBoundaryState

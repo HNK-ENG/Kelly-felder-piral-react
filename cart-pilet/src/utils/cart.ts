@@ -48,7 +48,7 @@ function writeGuestCart(entries: CartEntry[]) {
   try {
     localStorage.setItem(GUEST_CART_STORAGE_KEY, JSON.stringify(entries))
   } catch {
-    // Storage unavailable: the cart simply doesn't change.
+    return
   }
 }
 

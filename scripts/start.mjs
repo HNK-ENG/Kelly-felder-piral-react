@@ -1,9 +1,3 @@
-// Starts the shell and every pilet together: `npm start` in this folder.
-// Ctrl+C stops them all.
-//
-// The shell goes first and gets the port in .piralrc, the address the BFF
-// allows. A pilet that starts before it would take that port with its own copy
-// of the shell.
 import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { connect } from 'node:net'
@@ -25,13 +19,10 @@ const portInUse = () =>
 
 function stop(code) {
   process.exitCode ??= code
-  // Each app is its own process group: this also stops what npm started.
   for (const app of running.values()) {
     try {
       process.kill(-app.pid, 'SIGTERM')
-    } catch {
-      // It has already stopped.
-    }
+    } catch {}
   }
 }
 
@@ -51,7 +42,6 @@ function start(name, args = []) {
   app.on('exit', (code) => {
     running.delete(name)
     console.log(`[${name}] stopped`)
-    // The pilets are no use without the shell.
     if (name === 'shell') stop(code ?? 0)
   })
 }

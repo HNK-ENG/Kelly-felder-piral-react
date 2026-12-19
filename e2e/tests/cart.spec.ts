@@ -177,8 +177,6 @@ test.describe('checkout as an existing customer', () => {
     })
 
     await test.step('the login link returns to the same cart', async () => {
-      // In production this link is sent to the customer by email; the test
-      // takes it from the API response instead.
       await page.goto(loginLink)
       await expect(page).toHaveURL(new RegExp(`${CART_PATH}$`))
       await waitForContent(page)
@@ -264,8 +262,6 @@ test.describe('checkout as a new customer', () => {
     })
 
     await test.step('the login link returns to the same cart', async () => {
-      // In production this link is sent to the customer by email; the test
-      // takes it from the API response instead.
       await page.goto(loginLink)
       await expect(page).toHaveURL(new RegExp(`${CART_PATH}$`))
       await waitForContent(page)

@@ -1,4 +1,3 @@
-// Shown by Piral while pilets load (the LoadingIndicator component).
 function PageSkeleton() {
   return (
     <div

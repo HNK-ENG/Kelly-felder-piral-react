@@ -3,9 +3,9 @@ import { formatPrice } from '../utils/formatPrice'
 type OrderSummaryProps = {
   orderValue: number
   onCheckout: () => void
-  checkoutDisabled?: boolean // e.g. while the cart loads
-  checkingOut?: boolean // an order is being placed
-  checkoutError?: string | null // shown under the button
+  checkoutDisabled?: boolean
+  checkingOut?: boolean
+  checkoutError?: string | null
 }
 
 export default function OrderSummary({

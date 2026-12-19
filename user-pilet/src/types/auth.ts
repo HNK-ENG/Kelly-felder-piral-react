@@ -1,7 +1,7 @@
 export type Registration = {
   email: string
   phoneNumber: string
-  recoveryPhoneNumber: string // optional, may be ''
+  recoveryPhoneNumber: string
   streetName: string
   houseNumber: string
   postalCode: string
@@ -9,11 +9,11 @@ export type Registration = {
 }
 
 export type LoginLinkResult =
-  | { status: 'sent' } // 200
-  | { status: 'user-not-found' } // 404
-  | { status: 'invalid-email'; message?: string } // 400
-  | { status: 'rate-limited' } // 429
-  | { status: 'failed' } // any other code, or no response
+  | { status: 'sent' }
+  | { status: 'user-not-found' }
+  | { status: 'invalid-email'; message?: string }
+  | { status: 'rate-limited' }
+  | { status: 'failed' }
 
 export type LoggedInUser = {
   userId: string

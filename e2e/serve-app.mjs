@@ -1,12 +1,3 @@
-// Builds the shell and every pilet, then serves them from one server for the
-// e2e tests. Only run.sh uses this. Each build gets the values from its own
-// .env.e2e file. (Piral has no `--mode e2e`, so Vite can't read it by itself.)
-//
-// The build goes to dist/e2e (run.sh deletes it afterwards):
-//   site/index.html, *.js, *.css   the shell
-//   site/feed.json                 the list of pilets the shell loads
-//   site/product/index.js, ...     product-pilet, and so on
-
 import { execSync } from 'node:child_process'
 import { createServer } from 'node:http'
 import {
@@ -29,7 +20,6 @@ const readEnv = (folder) =>
   parseEnv(readFileSync(join(root, folder, '.env.e2e'), 'utf8'))
 const { SHELL_PORT: port, VITE_BFF_URL: bffUrl } = readEnv('shell')
 
-// Values in the environment win over the folder's .env file in Vite.
 const run = (command, folder) => {
   console.log(`\n> ${command}   (in ${folder})`)
   execSync(command, {
@@ -39,30 +29,22 @@ const run = (command, folder) => {
   })
 }
 
-// Every folder next to the shell that has a pilet.json is a pilet. Each one is
-// served from a folder named after it: product-pilet -> /product/.
 const pilets = readdirSync(root)
   .filter((name) => existsSync(join(root, name, 'pilet.json')))
   .map((folder) => ({ folder, url: folder.replace(/-pilet$/, '') }))
 
 rmSync(out, { recursive: true, force: true })
 
-// Step 1: build the shell into plain HTML, JavaScript and CSS files. The
-// output goes to its own folder, so a running dev server is not affected.
 run(
   `npx piral build --type release --target "${join(out, 'shell', 'index.html')}"`,
   'shell',
 )
 cpSync(join(out, 'shell', 'release'), site, { recursive: true })
 
-// Step 2: build each pilet straight into its own subfolder, like site/user/.
 for (const { folder, url } of pilets) {
   run(`npx pilet build --target "${join(site, url, 'index.js')}"`, folder)
 }
 
-// Step 3: write feed.json, the list of pilets the shell loads. A built pilet
-// starts with a line like: //@pilet v:2(rolluppr_userpilet,{})
-// which holds the format version and the name the shell loads it by.
 const items = pilets.map(({ folder, url }) => {
   const { name, version } = JSON.parse(
     readFileSync(join(root, folder, 'package.json'), 'utf8'),
@@ -92,9 +74,6 @@ console.log(
   `\nBuilt the shell and ${pilets.length} pilet(s): ${items.map((m) => m.name).join(', ')}`,
 )
 
-// Step 4: serve the folder.
-// - A page address like /30724/user gets index.html, so reloading a page
-//   works, as on a real web server. A missing file gets 404.
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',

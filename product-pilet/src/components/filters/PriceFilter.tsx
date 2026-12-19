@@ -13,7 +13,7 @@ import PriceRangeSlider from '../PriceRangeSlider'
 type PriceFilterProps = {
   filter: ProductFilter
   search: string
-  value: PriceRange | null // null = any price
+  value: PriceRange | null
   onChange: (value: PriceRange | null) => void
 }
 

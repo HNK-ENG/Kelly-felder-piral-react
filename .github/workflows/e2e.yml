@@ -51,12 +51,6 @@ jobs:
             user-pilet/package-lock.json
             e2e/package-lock.json
 
-      # The pilets install the shell from its emulator package
-      # (shell/dist/emulator/shell-1.0.0.tgz), which is not in git: the shell
-      # is installed and its emulator built before the pilets are installed.
-      # Every build of that package differs a little, so `npm ci` would refuse it
-      # (its checksum isn't the one in package-lock.json). install:shell accepts
-      # it; everything else still comes from package-lock.json.
       - name: Install
         run: |
           echo "::group::npm ci (shell)"
@@ -98,8 +92,6 @@ jobs:
         working-directory: e2e
         run: npx playwright install-deps chromium
 
-      # run.sh builds the shell and pilets, serves them from one server and
-      # runs Playwright against them.
       - name: Run e2e tests
         working-directory: e2e
         run: npm test

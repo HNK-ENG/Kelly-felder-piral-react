@@ -2,7 +2,7 @@ import { Link, type To } from 'react-router'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 type PaginationProps = {
-  currentPage: number // 1-based
+  currentPage: number
   totalPages: number
   pageHref: (page: number) => To
 }

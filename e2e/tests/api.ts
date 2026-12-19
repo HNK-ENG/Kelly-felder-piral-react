@@ -92,8 +92,6 @@ export async function clearAccountCart(request: APIRequestContext, email: string
   expect(await accountCart(request, token)).toEqual([])
 }
 
-// Test-only backend API (ENABLE_TEST_API, test stack only): deletes the
-// user's orders and gives the products their stock and sales volume back.
 export async function deleteOrders(request: APIRequestContext, email: string) {
   const response = await request.delete(
     `${API_URL}/api/test/users/${encodeURIComponent(email)}/orders/`,
@@ -101,8 +99,6 @@ export async function deleteOrders(request: APIRequestContext, email: string) {
   expect(response.ok()).toBeTruthy()
 }
 
-// Test-only backend API: deletes the user with their orders, cart, favourites
-// and auth token. A user that doesn't exist (404) is fine.
 export async function deleteUser(request: APIRequestContext, email: string) {
   const response = await request.delete(`${API_URL}/api/test/users/${encodeURIComponent(email)}/`)
   expect([204, 404]).toContain(response.status())

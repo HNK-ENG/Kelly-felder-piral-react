@@ -18,7 +18,7 @@ export async function mergeGuestLists(): Promise<void> {
     merges.push(
       mergeGuestFavorites(favorites).then(
         () => removeGuestList(GUEST_FAVORITES_STORAGE_KEY),
-        () => undefined, // keep the list, try again at the next login
+        () => undefined,
       ),
     )
   }

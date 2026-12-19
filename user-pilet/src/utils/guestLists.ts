@@ -42,6 +42,6 @@ export function removeGuestList(key: string): void {
   try {
     localStorage.removeItem(key)
   } catch {
-    // Nothing to do: the list stays on this device.
+    return
   }
 }

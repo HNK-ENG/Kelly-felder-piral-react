@@ -4,13 +4,13 @@ export type OrderProduct = {
   productId: string
   name: string
   imageUrl: string
-  price: number // per item
+  price: number
   quantity: number
 }
 
 export type Order = {
   orderId: string
   status: OrderStatus
-  createdDate: string // ISO 8601
+  createdDate: string
   products: OrderProduct[]
 }

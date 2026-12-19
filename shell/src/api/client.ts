@@ -1,6 +1,3 @@
-// The browser calls the BFF directly (the BFF allows this app's origin, see its
-// ALLOWED_ORIGINS). `credentials: 'include'` sends the BFF's HttpOnly session
-// cookie along, and the BFF adds the login, so no code here touches it.
 const BFF_URL = import.meta.env.VITE_BFF_URL?.replace(/\/+$/, '')
 
 if (!BFF_URL) {

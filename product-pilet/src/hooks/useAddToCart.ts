@@ -22,8 +22,6 @@ async function addToCart(productId: string): Promise<void> {
       return
     } catch (error) {
       if (!isSessionExpiredError(error)) return
-      // The login is over (the BFF has ended the session): from here on
-      // this is a guest.
     }
   }
 

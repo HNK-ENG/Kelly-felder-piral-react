@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 type PageMessageProps = {
   title: string
-  children?: ReactNode // optional supporting content under the title
+  children?: ReactNode
 }
 
 export default function PageMessage({ title, children }: PageMessageProps) {

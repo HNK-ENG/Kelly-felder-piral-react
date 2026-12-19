@@ -3,7 +3,6 @@ type PartErrorProps = {
   message: string
 }
 
-// An error in place of one part of a cart page. The other parts keep working.
 export default function PartError({ title, message }: PartErrorProps) {
   return (
     <div
