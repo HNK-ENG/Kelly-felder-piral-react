@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { expect, type APIRequestContext, type Page } from '@playwright/test'
+import { test } from './fixtures'
 import { API_URL, E2E_USER_EMAIL } from './env'
 
 const PRODUCT_LINK = 'h3 a[href^="/30722/p/"]'

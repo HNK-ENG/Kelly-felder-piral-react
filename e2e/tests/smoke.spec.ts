@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { test } from './fixtures'
 import { API_URL, E2E_USER_EMAIL } from './env'
 
 test('the shell loads with its navbar', async ({ page }) => {

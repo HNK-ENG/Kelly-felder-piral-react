@@ -46,9 +46,6 @@ jobs:
           cache: npm
           cache-dependency-path: |
             shell/package-lock.json
-            product-pilet/package-lock.json
-            cart-pilet/package-lock.json
-            user-pilet/package-lock.json
             e2e/package-lock.json
 
       - name: Install
@@ -56,16 +53,6 @@ jobs:
           echo "::group::npm ci (shell)"
           npm ci --prefix shell --no-audit --no-fund
           echo "::endgroup::"
-
-          echo "::group::Build the shell emulator"
-          npm --prefix shell run build:emulator
-          echo "::endgroup::"
-
-          for dir in product-pilet cart-pilet user-pilet; do
-            echo "::group::Install $dir"
-            npm --prefix "$dir" run install:shell -- --no-audit --no-fund
-            echo "::endgroup::"
-          done
 
           echo "::group::npm ci (e2e)"
           npm ci --prefix e2e --no-audit --no-fund

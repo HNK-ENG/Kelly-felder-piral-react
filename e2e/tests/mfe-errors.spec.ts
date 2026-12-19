@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
 import { CART_PILET_FILES, USER_PILET_FILES } from './env'
 
 async function takeDown(page: Page, piletFiles: string) {
@@ -24,9 +25,10 @@ function pageError(page: Page) {
 }
 
 async function crashPage(page: Page, piletFiles: string, name: string) {
-  await page.route(piletFiles.replace(/\*\*$/, `${name}.*.js`), (route) =>
+  await page.route(`${piletFiles}/${name}.*.js`, (route) =>
     route.fulfill({
       contentType: 'text/javascript',
+      headers: { 'access-control-allow-origin': '*' },
       body: 'System.register([], function (e) { return { execute: function () { e("default", function Crash() { throw new Error("Test crash") }) } } })',
     }),
   )

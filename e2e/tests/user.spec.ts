@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
 import { deleteOrders, deleteUser, loginUrl, placeOrder, productId } from './api'
 import { E2E_USER_EMAIL } from './env'
 

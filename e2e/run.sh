@@ -8,10 +8,7 @@ BFF_DIR="${BFF_DIR:-$HOME/kelly-felder-bff}"
 COMPOSE=(docker compose -f "$FLY_DIR/docker-compose.test.yml")
 BFF_COMPOSE=(docker compose -f "$BFF_DIR/docker-compose.test.yml")
 API_PORT=8001
-PILETS=(product-pilet cart-pilet user-pilet)
-BUILD_DIR="dist/e2e"
-SERVER_PID=""
-BUILT=false
+SHELL_PID=""
 
 fail() {
   echo "$*" >&2
@@ -23,38 +20,42 @@ port_in_use() {
     (exec 3<>"/dev/tcp/::1/$1") 2>/dev/null
 }
 
-strip_slashes() {
-  local value="$1"
-  while [[ "$value" == */ ]]; do value="${value%/}"; done
-  printf '%s' "$value"
+stop_running_shell() {
+  local pid
+  for pid in $(ss -ltnpH "sport = :$1" | grep -oP 'pid=\K\d+' | sort -u); do
+    if tr '\0' ' ' <"/proc/$pid/cmdline" | grep -qE '(vite preview|piral debug)'; then
+      echo "==> Stopping the shell that is running on :$1"
+      kill "$pid"
+    fi
+  done
+  for _ in $(seq 1 50); do
+    port_in_use "$1" || return 0
+    sleep 0.2
+  done
+  fail "Port $1 is used by something that isn't the shell. Stop it and try again."
 }
 
 env_e2e() {
-  local app="$1" key="$2" file="$ROOT/$1/.env.e2e" value
-  [[ -f "$file" ]] || fail "Missing $app/.env.e2e."
+  local key="$1" file="$ROOT/shell/.env.e2e" value
+  [[ -f "$file" ]] || fail "Missing shell/.env.e2e."
   value="$(sed -n "s/^[[:space:]]*${key}[[:space:]]*=[[:space:]]*//p" "$file" | tail -n 1 | tr -d '\r')"
   value="${value%"${value##*[![:space:]]}"}"
   value="${value#\"}" && value="${value%\"}"
-  [[ -n "$value" ]] || fail "$key is not set in $app/.env.e2e."
+  [[ -n "$value" ]] || fail "$key is not set in shell/.env.e2e."
   printf '%s' "$value"
 }
 
 url_port() {
   [[ "$1" =~ ^https?://[^/:]+:([0-9]+)$ ]] ||
-    fail "$1 must be an origin with an explicit port, e.g. http://localhost:4001."
+    fail "$1 must be an origin with an explicit port, e.g. http://localhost:4000."
   printf '%s' "${BASH_REMATCH[1]}"
 }
 
-BFF_URL="$(env_e2e shell VITE_BFF_URL)"
-BFF_URL="$(strip_slashes "$BFF_URL")"
-BFF_PORT="$(url_port "$BFF_URL")"
-for pilet in "${PILETS[@]}"; do
-  bff="$(env_e2e "$pilet" VITE_BFF_URL)"
-  bff="$(strip_slashes "$bff")"
-  [[ "$bff" == "$BFF_URL" ]] ||
-    fail "$pilet/.env.e2e has VITE_BFF_URL=$bff, but shell/.env.e2e has $BFF_URL."
-done
-APP_PORT="$(env_e2e shell SHELL_PORT)"
+VITE_BFF_URL="$(env_e2e VITE_BFF_URL)"
+VITE_FEED_SERVICE_URL="$(env_e2e VITE_FEED_SERVICE_URL)"
+export VITE_BFF_URL VITE_FEED_SERVICE_URL
+BFF_PORT="$(url_port "$VITE_BFF_URL")"
+APP_PORT="$(env_e2e SHELL_PORT)"
 
 export E2E_API_URL="http://localhost:$API_PORT"
 export E2E_BASE_URL="http://localhost:$APP_PORT"
@@ -62,10 +63,7 @@ export E2E_BASE_URL="http://localhost:$APP_PORT"
 cleanup() {
   local status=$?
   echo "==> Cleaning up"
-  [[ -n "$SERVER_PID" ]] && kill "$SERVER_PID" 2>/dev/null || true
-  if [[ "$BUILT" == true ]]; then
-    rm -rf "${ROOT:?}/$BUILD_DIR"
-  fi
+  [[ -n "$SHELL_PID" ]] && kill "$SHELL_PID" 2>/dev/null || true
   if [[ -d "$E2E_DIR/logs" ]]; then
     "${BFF_COMPOSE[@]}" logs bff >"$E2E_DIR/logs/bff.log" 2>&1 || true
   fi
@@ -79,12 +77,18 @@ cleanup() {
 [[ -f "$BFF_DIR/docker-compose.test.yml" ]] ||
   fail "No docker-compose.test.yml in $BFF_DIR (set BFF_DIR)."
 
-for port in "$APP_PORT" "$BFF_PORT" "$API_PORT"; do
-  if port_in_use "$port"; then
-    fail "Port $port is in use. Stop whatever uses it (a dev server, the" \
-      "test BFF or a leftover test backend) and try again."
-  fi
-done
+if port_in_use "$BFF_PORT"; then
+  fail "Port $BFF_PORT is in use. The tests need it for the test BFF. Stop your own" \
+    "BFF first: (cd $BFF_DIR && docker compose stop)"
+fi
+if port_in_use "$API_PORT"; then
+  fail "Port $API_PORT is in use. Stop the leftover test backend and try again."
+fi
+
+echo "==> Checking that the feed has the pilets' current versions"
+node "$E2E_DIR/check-feed.mjs" "$VITE_FEED_SERVICE_URL"
+
+stop_running_shell "$APP_PORT"
 
 trap cleanup EXIT INT TERM
 
@@ -96,19 +100,21 @@ mkdir -p "$E2E_DIR/logs"
 echo "==> Starting the BFF and its Redis (kelly-felder-bff-test, :$BFF_PORT)"
 BFF_TEST_PORT="$BFF_PORT" "${BFF_COMPOSE[@]}" up -d --build --wait
 
-echo "==> Building the shell and pilets, then serving them on :$APP_PORT"
-BUILT=true
-(cd "$ROOT" && exec node e2e/serve-app.mjs) >"$E2E_DIR/logs/app.log" 2>&1 &
-SERVER_PID="$!"
+echo "==> Building the shell for production"
+(cd "$ROOT/shell" && npx piral build --type release)
 
-for _ in $(seq 1 600); do
+echo "==> Starting the shell on :$APP_PORT"
+(cd "$ROOT/shell" && exec node_modules/.bin/vite preview --outDir dist/release --port "$APP_PORT" --strictPort) >"$E2E_DIR/logs/shell.log" 2>&1 &
+SHELL_PID="$!"
+
+for _ in $(seq 1 150); do
   port_in_use "$APP_PORT" && break
-  kill -0 "$SERVER_PID" 2>/dev/null || break
-  sleep 0.5
+  kill -0 "$SHELL_PID" 2>/dev/null || break
+  sleep 0.2
 done
 if ! port_in_use "$APP_PORT"; then
-  echo "The app didn't start on port $APP_PORT. Its log (e2e/logs/app.log):" >&2
-  cat "$E2E_DIR/logs/app.log" >&2 || true
+  echo "The shell didn't start on port $APP_PORT. Its log (e2e/logs/shell.log):" >&2
+  cat "$E2E_DIR/logs/shell.log" >&2 || true
   exit 1
 fi
 

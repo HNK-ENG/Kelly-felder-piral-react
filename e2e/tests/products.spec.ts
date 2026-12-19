@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { test } from './fixtures'
 
 const PRODUCT_HREF = 'a[href^="/30722/p/"]'
 const PRODUCT_LINK = `h3 ${PRODUCT_HREF}`
