@@ -31,7 +31,6 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: HNK-ENG/FLY
-          token: ${{ secrets.FLY_REPO_TOKEN }}
           path: .fly-backend
 
       - name: Check out the BFF (HNK-ENG/kelly-felder-bff)

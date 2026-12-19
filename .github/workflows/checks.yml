@@ -44,11 +44,11 @@ jobs:
         working-directory: shell
         run: |
           npm ci --no-audit --no-fund
-          npx piral build --type emulator
+          npm run build:emulator
 
       - name: Install
         id: install
-        run: npm ci --no-audit --no-fund
+        run: ${{ matrix.app == 'shell' && 'npm ci' || 'npm run install:shell --' }} --no-audit --no-fund
 
       - name: Typecheck
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
