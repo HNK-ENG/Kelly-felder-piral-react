@@ -1,0 +1,20 @@
+{
+  "name": "kelly-felder",
+  "private": true,
+  "description": "Kelly Felder storefront: a Piral app shell and three pilets (product, cart, user).",
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "start:shell": "npm --prefix shell start",
+    "start:product": "npm --prefix product-pilet start",
+    "start:cart": "npm --prefix cart-pilet start",
+    "start:user": "npm --prefix user-pilet start",
+    "install:all": "npm --prefix shell install && npm run upgrade:all && npm --prefix e2e install",
+    "upgrade:all": "npm --prefix shell run build:emulator && npm --prefix product-pilet run install:shell && npm --prefix cart-pilet run install:shell && npm --prefix user-pilet run install:shell",
+    "build:all": "npm --prefix shell run build && npm --prefix product-pilet run build && npm --prefix cart-pilet run build && npm --prefix user-pilet run build",
+    "typecheck:all": "npm --prefix shell run typecheck && npm --prefix product-pilet run typecheck && npm --prefix cart-pilet run typecheck && npm --prefix user-pilet run typecheck",
+    "lint:all": "npm --prefix shell run lint && npm --prefix product-pilet run lint && npm --prefix cart-pilet run lint && npm --prefix user-pilet run lint",
+    "format:all": "npm --prefix shell run format && npm --prefix product-pilet run format && npm --prefix cart-pilet run format && npm --prefix user-pilet run format",
+    "format:check:all": "npm --prefix shell run format:check && npm --prefix product-pilet run format:check && npm --prefix cart-pilet run format:check && npm --prefix user-pilet run format:check",
+    "test:e2e": "npm --prefix e2e test"
+  }
+}

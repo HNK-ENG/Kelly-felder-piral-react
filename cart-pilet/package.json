@@ -32,7 +32,8 @@
   "scripts": {
     "start": "pilet debug",
     "build": "pilet build",
-    "upgrade": "pilet upgrade",
+    "upgrade": "(cd ../shell && npm run build:emulator) && npm run install:shell",
+    "install:shell": "npm install --save-dev \"$(ls -t ../shell/dist/emulator/shell-*.tgz | head -n 1)\"",
     "postinstall": "pilet declaration",
     "lint": "eslint .",
     "format": "prettier --write .",

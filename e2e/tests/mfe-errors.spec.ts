@@ -147,7 +147,11 @@ test.describe('the shell', () => {
         },
       }),
     )
+    const crash = page.waitForEvent('console', (message) =>
+      message.text().includes('[shell] The navbar failed.'),
+    )
     await page.goto('/30724/login')
+    await crash
 
     await expect(page.getByRole('navigation', { name: 'Account' })).toHaveCount(0)
     await expect(page.getByRole('banner').getByRole('link', { name: 'Kelly Felder' })).toBeVisible()
