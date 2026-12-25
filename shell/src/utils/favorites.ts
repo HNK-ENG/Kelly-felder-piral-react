@@ -1,3 +1,4 @@
+import type { EventEmitter } from 'piral-core'
 import {
   FAVORITES_CHANGED_EVENT,
   GUEST_FAVORITES_STORAGE_KEY,
@@ -22,29 +23,36 @@ export function readGuestFavoritesCount(): number {
 }
 
 export function subscribeToFavoritesChanged(
+  events: EventEmitter,
   onChange: (detail: FavoritesChangedDetail) => void,
 ): () => void {
-  const listener = (event: CustomEvent<FavoritesChangedDetail>) =>
-    onChange(event.detail)
-  window.addEventListener(FAVORITES_CHANGED_EVENT, listener)
-  return () => window.removeEventListener(FAVORITES_CHANGED_EVENT, listener)
+  // off() finds a listener by its callback alone, so each needs its own.
+  const listener = (detail: FavoritesChangedDetail) => onChange(detail)
+  events.on(FAVORITES_CHANGED_EVENT, listener)
+  return () => {
+    events.off(FAVORITES_CHANGED_EVENT, listener)
+  }
 }
 
 export function subscribeToFavoritesDeltas(
+  events: EventEmitter,
   onChange: (delta: number) => void,
 ): () => void {
-  return subscribeToFavoritesChanged(({ isFavorite }) =>
+  return subscribeToFavoritesChanged(events, ({ isFavorite }) =>
     onChange(isFavorite ? 1 : -1),
   )
 }
 
-export function subscribeToGuestFavorites(onChange: () => void): () => void {
+export function subscribeToGuestFavorites(
+  events: EventEmitter,
+  onChange: () => void,
+): () => void {
   const onStorage = (event: StorageEvent) => {
     if (event.key === GUEST_FAVORITES_STORAGE_KEY || event.key === null) {
       onChange()
     }
   }
-  const unsubscribeChanged = subscribeToFavoritesChanged(onChange)
+  const unsubscribeChanged = subscribeToFavoritesChanged(events, onChange)
   window.addEventListener('storage', onStorage)
   return () => {
     unsubscribeChanged()

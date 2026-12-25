@@ -1,3 +1,4 @@
+import type { EventEmitter } from 'piral-core'
 import { CART_CHANGED_EVENT, GUEST_CART_STORAGE_KEY } from '../constants/cart'
 import type { CartChangedDetail } from '../types/cart'
 
@@ -24,29 +25,36 @@ export function readGuestCartCount(): number {
 }
 
 export function subscribeToCartChanged(
+  events: EventEmitter,
   onChange: (detail: CartChangedDetail) => void,
 ): () => void {
-  const listener = (event: CustomEvent<CartChangedDetail>) =>
-    onChange(event.detail)
-  window.addEventListener(CART_CHANGED_EVENT, listener)
-  return () => window.removeEventListener(CART_CHANGED_EVENT, listener)
+  // off() finds a listener by its callback alone, so each needs its own.
+  const listener = (detail: CartChangedDetail) => onChange(detail)
+  events.on(CART_CHANGED_EVENT, listener)
+  return () => {
+    events.off(CART_CHANGED_EVENT, listener)
+  }
 }
 
 export function subscribeToCartDeltas(
+  events: EventEmitter,
   onChange: (delta: number) => void,
 ): () => void {
-  return subscribeToCartChanged(({ quantityChange }) => {
+  return subscribeToCartChanged(events, ({ quantityChange }) => {
     if (quantityChange !== 0) onChange(quantityChange)
   })
 }
 
-export function subscribeToGuestCart(onChange: () => void): () => void {
+export function subscribeToGuestCart(
+  events: EventEmitter,
+  onChange: () => void,
+): () => void {
   const onStorage = (event: StorageEvent) => {
     if (event.key === GUEST_CART_STORAGE_KEY || event.key === null) {
       onChange()
     }
   }
-  const unsubscribeChanged = subscribeToCartChanged(onChange)
+  const unsubscribeChanged = subscribeToCartChanged(events, onChange)
   window.addEventListener('storage', onStorage)
   return () => {
     unsubscribeChanged()

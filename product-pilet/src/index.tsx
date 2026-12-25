@@ -7,6 +7,7 @@ import {
   productDetailPath,
 } from './constants/routes'
 import { PRODUCT_RECOMMENDATION } from './manifest'
+import { setPiletApi } from './utils/piletApi'
 
 const LandingPage = lazy(() => import('./pages/LandingPage'))
 const ProductsPage = lazy(() => import('./pages/ProductsPage'))
@@ -27,6 +28,8 @@ function inSection<P extends object>(Component: ComponentType<P>) {
 }
 
 export function setup(app: PiletApi) {
+  setPiletApi(app)
+
   app.registerPage('/', inSection(LandingPage))
   app.registerPage(PRODUCTS_LISTING_ROUTE, inSection(ProductsPage))
   app.registerPage(FAV_PRODUCTS_LISTING_ROUTE, inSection(FavoritesPage))

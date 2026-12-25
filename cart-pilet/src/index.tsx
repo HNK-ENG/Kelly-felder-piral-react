@@ -14,6 +14,7 @@ import {
   USER_LOGIN,
   USER_REGISTER,
 } from './constants/extensions'
+import { setPiletApi } from './utils/piletApi'
 
 const CartPage = lazy(() => import('./pages/CartPage'))
 const CheckoutLoginPage = lazy(() => import('./pages/CheckoutLoginPage'))
@@ -64,6 +65,8 @@ function withExtensions(Page: ComponentType, extensions: string[]) {
 }
 
 export function setup(app: PiletApi) {
+  setPiletApi(app)
+
   app.registerPage(
     CART_ROUTE,
     withExtensions(CartPage, [PRODUCT_RECOMMENDATION]),

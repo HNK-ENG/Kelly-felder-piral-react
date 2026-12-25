@@ -1,5 +1,7 @@
+import type { CartChangedDetail } from 'shell'
 import { CART_CHANGED_EVENT, GUEST_CART_STORAGE_KEY } from '../constants/cart'
-import type { CartChangedDetail, CartEntry } from '../types/cart'
+import type { CartEntry } from '../types/cart'
+import { getPiletApi } from './piletApi'
 
 const PRODUCT_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
@@ -62,9 +64,17 @@ export function addToGuestCart(productId: string): number {
 }
 
 export function dispatchCartChanged(detail: CartChangedDetail) {
-  window.dispatchEvent(
-    new CustomEvent<CartChangedDetail>(CART_CHANGED_EVENT, { detail }),
-  )
+  getPiletApi().emit(CART_CHANGED_EVENT, detail)
+}
+
+export function subscribeToCartChanged(onChange: () => void): () => void {
+  const api = getPiletApi()
+  // off() finds a listener by its callback alone, so each needs its own.
+  const listener = () => onChange()
+  api.on(CART_CHANGED_EVENT, listener)
+  return () => {
+    api.off(CART_CHANGED_EVENT, listener)
+  }
 }
 
 export function subscribeToCart(onChange: () => void): () => void {
@@ -73,10 +83,10 @@ export function subscribeToCart(onChange: () => void): () => void {
       onChange()
     }
   }
-  window.addEventListener(CART_CHANGED_EVENT, onChange)
+  const unsubscribeChanged = subscribeToCartChanged(onChange)
   window.addEventListener('storage', onStorage)
   return () => {
-    window.removeEventListener(CART_CHANGED_EVENT, onChange)
+    unsubscribeChanged()
     window.removeEventListener('storage', onStorage)
   }
 }

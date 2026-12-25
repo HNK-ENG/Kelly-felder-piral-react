@@ -1,3 +1,4 @@
+import type { FavoritesChangedDetail } from 'shell'
 import { isSessionExpiredError } from '../api/client'
 import {
   addAccountFavorite,
@@ -8,7 +9,7 @@ import {
   FAVORITES_CHANGED_EVENT,
   GUEST_FAVORITES_STORAGE_KEY,
 } from '../constants/favorites'
-import type { FavoritesChangedDetail } from '../types/favorites'
+import { getPiletApi } from './piletApi'
 import { readSessionUserId } from './session'
 
 const PRODUCT_ID_PATTERN =
@@ -52,10 +53,13 @@ export function subscribeToGuestFavorites(onChange: () => void): () => void {
       onChange()
     }
   }
-  window.addEventListener(FAVORITES_CHANGED_EVENT, onChange)
+  const api = getPiletApi()
+  // off() finds a listener by its callback alone, so each needs its own.
+  const listener = () => onChange()
+  api.on(FAVORITES_CHANGED_EVENT, listener)
   window.addEventListener('storage', onStorage)
   return () => {
-    window.removeEventListener(FAVORITES_CHANGED_EVENT, onChange)
+    api.off(FAVORITES_CHANGED_EVENT, listener)
     window.removeEventListener('storage', onStorage)
   }
 }
@@ -161,9 +165,5 @@ export async function setFavorite(
 }
 
 export function dispatchFavoritesChanged(detail: FavoritesChangedDetail) {
-  window.dispatchEvent(
-    new CustomEvent<FavoritesChangedDetail>(FAVORITES_CHANGED_EVENT, {
-      detail,
-    }),
-  )
+  getPiletApi().emit(FAVORITES_CHANGED_EVENT, detail)
 }

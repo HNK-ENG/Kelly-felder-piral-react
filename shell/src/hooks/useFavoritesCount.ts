@@ -1,4 +1,5 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { useGlobalStateContext } from 'piral-core'
 import { useLocation } from 'react-router'
 import { fetchAccountFavoritesCount } from '../api/favorites'
 import { readSessionUserId } from '../utils/session'
@@ -13,10 +14,12 @@ export function useFavoritesCount(): number {
 
   const userId = useSyncExternalStore(subscribeToNothing, readSessionUserId)
 
-  const guestCount = useSyncExternalStore(
-    subscribeToGuestFavorites,
-    readGuestFavoritesCount,
+  const events = useGlobalStateContext()
+  const subscribe = useCallback(
+    (onChange: () => void) => subscribeToGuestFavorites(events, onChange),
+    [events],
   )
+  const guestCount = useSyncExternalStore(subscribe, readGuestFavoritesCount)
   const accountCount = useAccountFavoritesCount(userId)
 
   return userId ? accountCount : guestCount
@@ -27,6 +30,7 @@ function subscribeToNothing(): () => void {
 }
 
 function useAccountFavoritesCount(userId: string | null): number {
+  const events = useGlobalStateContext()
   const [settled, setSettled] = useState<{
     userId: string
     count: number
@@ -46,22 +50,25 @@ function useAccountFavoritesCount(userId: string | null): number {
     }
 
     load()
-    const unsubscribe = subscribeToFavoritesChanged(({ isFavorite }) => {
-      setSettled((previous) =>
-        previous?.userId === userId
-          ? {
-              userId,
-              count: Math.max(0, previous.count + (isFavorite ? 1 : -1)),
-            }
-          : previous,
-      )
-      load()
-    })
+    const unsubscribe = subscribeToFavoritesChanged(
+      events,
+      ({ isFavorite }) => {
+        setSettled((previous) =>
+          previous?.userId === userId
+            ? {
+                userId,
+                count: Math.max(0, previous.count + (isFavorite ? 1 : -1)),
+              }
+            : previous,
+        )
+        load()
+      },
+    )
     return () => {
       controller.abort()
       unsubscribe()
     }
-  }, [userId])
+  }, [userId, events])
 
   return settled?.userId === userId ? settled.count : 0
 }

@@ -41,7 +41,7 @@ try {
   rmSync('dist', { recursive: true, force: true })
   run(
     'npx',
-    ['pilet', 'publish', '--fresh', '--url', feedUrl, '--mode', 'bearer'],
+    ['pilet', 'publish', '--fresh', '--url', feedUrl, '--mode', 'basic'],
     { piral_apiKey: PIRAL_KEY },
   )
 } catch {

@@ -1,4 +1,5 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { useGlobalStateContext } from 'piral-core'
 import { useLocation } from 'react-router'
 import { fetchAccountCartCount } from '../api/cart'
 import { readSessionUserId } from '../utils/session'
@@ -12,10 +13,12 @@ export function useCartCount(): number {
   useLocation()
   const userId = useSyncExternalStore(subscribeToNothing, readSessionUserId)
 
-  const guestCount = useSyncExternalStore(
-    subscribeToGuestCart,
-    readGuestCartCount,
+  const events = useGlobalStateContext()
+  const subscribe = useCallback(
+    (onChange: () => void) => subscribeToGuestCart(events, onChange),
+    [events],
   )
+  const guestCount = useSyncExternalStore(subscribe, readGuestCartCount)
   const accountCount = useAccountCartCount(userId)
 
   return userId ? accountCount : guestCount
@@ -26,6 +29,7 @@ function subscribeToNothing(): () => void {
 }
 
 function useAccountCartCount(userId: string | null): number {
+  const events = useGlobalStateContext()
   const [settled, setSettled] = useState<{
     userId: string
     count: number
@@ -45,7 +49,7 @@ function useAccountCartCount(userId: string | null): number {
     }
 
     load()
-    const unsubscribe = subscribeToCartChanged(({ quantityChange }) => {
+    const unsubscribe = subscribeToCartChanged(events, ({ quantityChange }) => {
       setSettled((previous) =>
         previous?.userId === userId
           ? { userId, count: Math.max(0, previous.count + quantityChange) }
@@ -57,7 +61,7 @@ function useAccountCartCount(userId: string | null): number {
       controller.abort()
       unsubscribe()
     }
-  }, [userId])
+  }, [userId, events])
 
   return settled?.userId === userId ? settled.count : 0
 }

@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { fetchAccountCart } from '../api/cart'
-import { CART_CHANGED_EVENT } from '../constants/cart'
 import { readSessionUserId } from '../utils/session'
-import { readGuestCart, subscribeToCart } from '../utils/cart'
+import {
+  readGuestCart,
+  subscribeToCart,
+  subscribeToCartChanged,
+} from '../utils/cart'
 
 const ID_SEPARATOR = ','
 
@@ -49,10 +52,10 @@ function useAccountCartSnapshot(userId: string | null): string {
     }
 
     load()
-    window.addEventListener(CART_CHANGED_EVENT, load)
+    const unsubscribe = subscribeToCartChanged(load)
     return () => {
       controller.abort()
-      window.removeEventListener(CART_CHANGED_EVENT, load)
+      unsubscribe()
     }
   }, [userId])
 

@@ -4,8 +4,9 @@ export type CartChangedDetail = {
   quantityChange: number
 }
 
-declare global {
-  interface WindowEventMap {
-    'cart:changed': CustomEvent<CartChangedDetail>
+// The pilets get this type through the shell's emulator package.
+declare module 'piral-core/lib/types/custom' {
+  interface PiralCustomEventMap {
+    'cart:changed': CartChangedDetail
   }
 }
