@@ -19,6 +19,7 @@
   "scripts": {
     "start": "piral debug",
     "build": "piral build",
+    "preview": "npx vite preview --outDir dist/release --port 5173 --strictPort",
     "build:emulator": "piral build --type emulator",
     "postinstall": "piral declaration",
     "lint": "eslint .",
